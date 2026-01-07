@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Simple IELTS For Everyone</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">Simple IELTS For Everyone</div>
+    <div class="top-actions" id="topActions"></div>
+  </header>
+
+  <!-- AUTH VIEW -->
+  <main class="container" id="viewAuth" aria-hidden="false">
+    <section class="hero card">
+      <div class="hero-left">
+        <h1>IELTS Reading — học vui, làm bài gọn, chấm điểm tự động</h1>
+        <p class="muted">
+          Đăng ký / đăng nhập để vào dashboard. Admin có thể đăng bài đọc, câu hỏi và đáp án.
+          Hệ thống sẽ tự chấm và lưu lịch sử kết quả.
+        </p>
+        <ul class="ticks">
+          <li>✅ Tài khoản lưu bằng localStorage</li>
+          <li>✅ Admin tạo/sửa/xoá đề</li>
+          <li>✅ User làm bài & xem kết quả</li>
+        </ul>
+        <div class="note">
+          <strong>Admin seed sẵn để test:</strong><br />
+          Email: <code>admin@sif.local</code> — Password: <code>admin123</code>
+        </div>
+      </div>
+
+      <div class="hero-right">
+        <div class="tabs" role="tablist" aria-label="Auth tabs">
+          <button class="tab active" id="tabLogin" role="tab" aria-selected="true">Đăng nhập</button>
+          <button class="tab" id="tabRegister" role="tab" aria-selected="false">Đăng ký</button>
+        </div>
+
+        <div class="card auth-card">
+          <div id="authMsg" class="msg" hidden></div>
+
+          <!-- LOGIN -->
+          <form id="formLogin" class="form">
+            <label>
+              Email
+              <input type="email" name="email" placeholder="you@email.com" autocomplete="username" required />
+            </label>
+            <label>
+              Mật khẩu
+              <input type="password" name="password" placeholder="••••••••" autocomplete="current-password" required />
+            </label>
+            <button class="btn primary" type="submit">Đăng nhập</button>
+            <p class="muted small">Chưa có tài khoản? Chuyển sang tab Đăng ký.</p>
+          </form>
+
+          <!-- REGISTER -->
+          <form id="formRegister" class="form" hidden>
+            <label>
+              Tên hiển thị
+              <input type="text" name="name" placeholder="Ví dụ: Minh Anh" required />
+            </label>
+            <label>
+              Email
+              <input type="email" name="email" placeholder="you@email.com" autocomplete="username" required />
+            </label>
+            <label>
+              Mật khẩu (≥ 6 ký tự)
+              <input type="password" name="password" placeholder="••••••••" autocomplete="new-password" minlength="6" required />
+            </label>
+            <button class="btn primary" type="submit">Tạo tài khoản</button>
+            <p class="muted small">Tạo xong bạn có thể đăng nhập ngay.</p>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- DASHBOARD VIEW -->
+  <main class="container" id="viewApp" aria-hidden="true" hidden>
+    <section class="grid">
+      <!-- LEFT: Tests & History -->
+      <div class="stack">
+        <section class="card">
+          <div class="card-head">
+            <h2>Danh sách đề Reading</h2>
+            <span class="pill" id="pillRole"></span>
+          </div>
+          <div id="testsList" class="list"></div>
+        </section>
+
+        <section class="card">
+          <div class="card-head">
+            <h2>Lịch sử kết quả của bạn</h2>
+          </div>
+          <div id="resultsList" class="list"></div>
+        </section>
+      </div>
+
+      <!-- RIGHT: Admin panel OR Test taking -->
+      <div class="stack">
+        <section class="card" id="adminPanel" hidden>
+          <div class="card-head">
+            <h2>Khu vực quản trị — tạo/sửa đề</h2>
+            <span class="muted small">Chỉ admin thấy mục này</span>
+          </div>
+
+          <div id="adminMsg" class="msg" hidden></div>
+
+          <form id="testForm" class="form">
+            <input type="hidden" name="testId" />
+            <label>
+              Tiêu đề đề
+              <input type="text" name="title" placeholder="Cambridge 17 - Test 1 - Passage 1" required />
+            </label>
+
+            <label>
+              Bài đọc (passage)
+              <textarea name="passage" rows="7" placeholder="Dán bài đọc vào đây..." required></textarea>
+            </label>
+
+            <label>
+              Câu hỏi (mỗi dòng: Câu hỏi | Đáp án)
+              <textarea name="questionsRaw" rows="8" placeholder="Ví dụ:
+What is the main idea? | renewable energy
+The author implies that... | B" required></textarea>
+            </label>
+
+            <div class="row">
+              <button class="btn primary" type="submit">Lưu đề</button>
+              <button class="btn" type="button" id="btnClearForm">Xoá form</button>
+            </div>
+
+            <p class="muted small">
+              Gợi ý: đáp án có thể là từ/nhóm từ (short answer) hoặc A/B/C/D (nếu bạn tự làm dạng lựa chọn).
+              Chấm điểm theo “khớp sau khi chuẩn hoá” (trim + lowercase + gộp khoảng trắng).
+            </p>
+          </form>
+        </section>
+
+        <section class="card" id="testPanel">
+          <div class="card-head">
+            <h2>Làm bài</h2>
+            <span class="muted small" id="testMeta"></span>
+          </div>
+
+          <div id="takeTestEmpty" class="empty">
+            Chọn một đề ở danh sách bên trái để bắt đầu.
+          </div>
+
+          <div id="takeTestWrap" hidden>
+            <div class="split">
+              <article class="passage" id="takePassage"></article>
+              <form class="questions" id="takeForm"></form>
+            </div>
+
+            <div class="row">
+              <button class="btn primary" id="btnSubmitTest" type="button">Nộp bài & chấm điểm</button>
+              <button class="btn" id="btnBackToList" type="button">Quay lại danh sách</button>
+            </div>
+
+            <div id="scoreBox" class="scorebox" hidden></div>
+          </div>
+        </section>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <span class="muted small">Local demo • Không phù hợp để dùng thật cho bảo mật (mật khẩu lưu localStorage).</span>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
+
+
+
+  
+
+  
+
+
+
